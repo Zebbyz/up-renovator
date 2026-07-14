@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:#04090f; }
+  ::selection { background:rgba(75,224,203,0.28); }
+  a { color:#4be0cb; text-decoration-color:rgba(75,224,203,0.4); }
+  a:hover { color:#eaf3f3; }
+  input::placeholder, textarea::placeholder { color:#5f7681; }
+</style>
+</helmet>
+<div style="font-family:'Space Grotesk',sans-serif; background:#04090f; color:#eaf3f3; overflow-x:hidden; min-height:100vh; display:flex; flex-direction:column;">
+
+  <dc-import name="Nav" active="renovator" hint-size="100%,110px"></dc-import>
+
+  <!-- HERO -->
+  <section data-screen-label="Renovator hero" style="position:relative; overflow:hidden; background:#02060a;">
+    <x-import component-from-global-scope="ocean-waves" from="./ocean-waves.js" amp="26" lines="9" motion="1" alpha="0.6" weight="1.4" top="0.3" bottom="0.98" style="position:absolute; inset:0;" hint-size="100%,100%"></x-import>
+    <div style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(4,9,15,0) 55%, #04090f 98%); pointer-events:none;"></div>
+    <div style="max-width:1280px; margin:0 auto; padding:clamp(48px,7vw,88px) clamp(20px,5vw,44px) clamp(32px,4vw,52px); position:relative;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+        <span style="color:#4be0cb; font-weight:600; font-size:16px;">\</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:#5f7681;">Free tool &middot; Facebook Marketplace &middot; New Zealand</span>
+      </div>
+      <h1 style="margin:0; font-weight:600; font-size:clamp(36px,5.6vw,72px); line-height:1; letter-spacing:-0.03em; color:#eaf3f3;">Marketplace<br>Item Renovator<span style="color:#4be0cb;">\</span></h1>
+      <p style="margin:22px 0 0; max-width:600px; font-size:clamp(16px,1.9vw,19px); line-height:1.55; color:#9db1b8; font-weight:300;">Paste a listing, get back a keyword-rich title and description tuned for how New Zealand buyers actually search Marketplace. Runs on your own Claude key, saved on your computer.</p>
+    </div>
+  </section>
+
+  <!-- WORKBENCH -->
+  <div style="max-width:1280px; margin:0 auto; padding:clamp(16px,2vw,24px) clamp(20px,5vw,44px) 0; width:100%; flex:1;">
+
+    <!-- MODE SWITCH -->
+    <div style="display:inline-flex; gap:4px; background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:4px; margin-bottom:28px;">
+      <button sc-camel-on-click="{{ setSingle }}" style="background:{{ singleTabBg }}; color:{{ singleTabColor }}; border:none; border-radius:4px; padding:11px 20px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background .2s, color .2s;">Single item</button>
+      <button sc-camel-on-click="{{ setBulk }}" style="background:{{ bulkTabBg }}; color:{{ bulkTabColor }}; border:none; border-radius:4px; padding:11px 20px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background .2s, color .2s;">Bulk queue</button>
+    </div>
+
+    <!-- BULK PANEL -->
+    <sc-if value="{{ isBulk }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Bulk renovator" style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:clamp(24px,3vw,34px); margin-bottom:28px;">
+        <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:10px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ 01</span>
+          <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">Build your queue</h2>
+        </div>
+        <p style="font-size:15px; color:#9db1b8; line-height:1.6; margin:0 0 18px; max-width:760px; font-weight:300;">Flick through your listings on Facebook. On each one, click Edit, hit GRAB LISTING in your bookmarks bar, come back here and click ADD GRABBED LISTING. Each one starts renovating the moment you add it, working through the queue in the background while you grab the next. You will hear the ding when the whole lot is done. Your queue is saved on this computer, so you can come back to it.</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+          <button sc-camel-on-click="{{ addBulkFromClipboard }}" style="background:transparent; border:1px dashed rgba(75,224,203,0.55); color:#4be0cb; border-radius:4px; padding:13px 22px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.08);">+ Add grabbed listing</button>
+          <sc-if value="{{ hasRetry }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ renovateAll }}" disabled="{{ bulkWorking }}" style="background:{{ renovateBg }}; color:#03211d; border:none; border-radius:4px; padding:14px 24px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:#6ff0dc;">{{ renovateLabel }}</button>
+          </sc-if>
+          <sc-if value="{{ hasQueue }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ clearQueue }}" style="background:none; border:1px solid rgba(224,128,107,0.5); color:#e0806b; border-radius:4px; padding:8px 14px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(224,128,107,0.12);">Clear queue</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{ showBulkPaste }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:12px;">
+            <input type="text" sc-camel-on-paste="{{ onBulkPasteCatch }}" ref="{{ pasteRef }}" placeholder="Click here and press Ctrl+V (Cmd+V on Mac)" style="width:100%; max-width:560px; font-family:'Space Grotesk',sans-serif; font-size:15px; padding:12px; border:1px solid #4be0cb; border-radius:4px; background:rgba(4,9,15,0.7); color:#eaf3f3;">
+          </div>
+        </sc-if>
+        <div style="margin-top:12px; font-size:14px; min-height:20px; font-weight:500; color:{{ bulkStatusColor }};">{{ bulkStatusMsg }}</div>
+
+        <div style="display:flex; align-items:baseline; gap:10px; margin:26px 0 14px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ 02</span>
+          <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">The queue</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <sc-for list="{{ queueItems }}" as="q" hint-placeholder-count="0">
+            <div style="border:1px solid rgba(148,190,200,0.14); border-radius:6px; background:rgba(4,9,15,0.5); padding:16px 18px; opacity:{{ q.rowOpacity }};">
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:12px; color:#4be0cb;">{{ q.num }}</span>
+                <span style="font-weight:500; font-size:15px; flex:1; min-width:200px;">{{ q.title }}</span>
+                <span style="background:{{ q.chipBg }}; color:{{ q.chipColor }}; border-radius:3px; padding:4px 12px; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600; letter-spacing:0.12em;">{{ q.chipLabel }}</span>
+                <button sc-camel-on-click="{{ q.onRemove }}" title="Remove from queue" style="background:none; border:none; color:#e0806b; font-size:18px; font-weight:600; cursor:pointer; padding:2px 6px; line-height:1;">×</button>
+              </div>
+              <sc-if value="{{ q.isDone }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px; border-top:1px solid rgba(148,190,200,0.12); padding-top:14px;">
+                  <div style="white-space:pre-wrap; background:rgba(7,16,25,0.8); border:1px solid rgba(148,190,200,0.14); border-radius:4px; padding:10px 12px; font-size:15px; font-weight:500; line-height:1.45;">{{ q.outTitle }}</div>
+                  <div style="white-space:pre-wrap; background:rgba(7,16,25,0.8); border:1px solid rgba(148,190,200,0.14); border-radius:4px; padding:12px; font-size:14.5px; line-height:1.55; margin-top:8px; color:#c6d4d9; font-weight:300;">{{ q.outDesc }}</div>
+                  <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+                    <button sc-camel-on-click="{{ q.onCopyT }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ q.copyTLabel }}</button>
+                    <button sc-camel-on-click="{{ q.onCopyD }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ q.copyDLabel }}</button>
+                    <div sc-camel-on-click="{{ q.onUpdated }}" style="display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; margin-left:auto;">
+                      <span style="width:18px; height:18px; flex:0 0 18px; border-radius:3px; border:1px solid {{ q.updBorder }}; background:{{ q.updBg }}; color:#03211d; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1;">{{ q.updTick }}</span>
+                      <span style="font-size:13.5px; color:#9db1b8; font-weight:400;">Updated on Facebook</span>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <sc-for list="{{ emptySlots }}" as="e" hint-placeholder-count="3">
+            <div style="border:1px dashed rgba(148,190,200,0.2); border-radius:6px; background:rgba(7,16,25,0.35); padding:16px 18px; display:flex; align-items:center; gap:12px;">
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:12px; color:#3a4a52;">{{ e.num }}</span>
+              <span style="font-size:14px; color:#5f7681; font-weight:300;">Empty slot. Grab a listing on Facebook, then click + Add grabbed listing.</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin:26px 0 4px; max-width:560px;">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Standard lines for every listing</label>
+          <button sc-camel-on-click="{{ toggleAllRules }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:4px 12px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ toggleAllLabel }}</button>
+        </div>
+        <div style="font-size:13px; color:#5f7681; margin:0 0 10px; font-weight:300;">Tick once, they stay on and get worked into every description. Saves dealing with the time wasters.</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:7px 12px; max-width:560px;">
+          <sc-for list="{{ ruleItems }}" as="r" hint-placeholder-count="10">
+            <div sc-camel-on-click="{{ r.onToggle }}" style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:7px 9px; border-radius:4px; background:rgba(4,9,15,0.5); border:1px solid rgba(148,190,200,0.12); user-select:none; transition:border-color .2s;" style-hover="border-color:rgba(75,224,203,0.5);">
+              <span style="width:18px; height:18px; flex:0 0 18px; border-radius:3px; border:1px solid {{ r.boxBorder }}; background:{{ r.boxBg }}; color:#03211d; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1;">{{ r.tick }}</span>
+              <span style="font-size:13.5px; color:#c6d4d9; font-weight:300;">{{ r.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSingle }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(370px,1fr)); gap:clamp(16px,2vw,28px); align-items:start;">
+
+      <!-- INPUT CARD -->
+      <div data-screen-label="Your listing" style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:clamp(24px,3vw,34px);">
+        <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:20px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ 01</span>
+          <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">Your listing</h2>
+        </div>
+
+        <button sc-camel-on-click="{{ loadFromClipboard }}" style="width:100%; min-height:52px; display:flex; align-items:center; justify-content:center; background:transparent; border:1px dashed rgba(75,224,203,0.55); color:#4be0cb; border-radius:4px; padding:8px 14px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.08);">Paste from Facebook</button>
+        <sc-if value="{{ showPaste }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;">
+            <input type="text" sc-camel-on-paste="{{ onPasteCatch }}" ref="{{ pasteRef }}" placeholder="Click here and press Ctrl+V (Cmd+V on Mac)" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15px; padding:12px; border:1px solid #4be0cb; border-radius:4px; background:rgba(4,9,15,0.7); color:#eaf3f3;">
+          </div>
+        </sc-if>
+        <div style="font-size:13px; color:#5f7681; margin:8px 0 4px; font-weight:300;">Use the <a href="#bookmarklet">Grab Listing bookmarklet</a> on your Facebook edit page first, then click this.</div>
+
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:18px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Item title</label>
+        <input type="text" value="{{ title }}" sc-camel-on-change="{{ onTitle }}" placeholder="e.g. Komatsu PC60 mini excavator bucket" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15.5px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Category</label>
+            <sc-raw-select value="{{ cat }}" sc-camel-on-change="{{ onCat }}" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb;">
+              <option>General</option>
+              <option>Vehicles and parts</option>
+              <option>Tools and machinery</option>
+              <option>Home and garden</option>
+              <option>Furniture</option>
+              <option>Electronics</option>
+              <option>Farm and lifestyle</option>
+              <option>Building materials</option>
+              <option>Sports and outdoors</option>
+              <option>Kids and baby</option>
+            </sc-raw-select>
+          </div>
+          <div>
+            <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Condition</label>
+            <sc-raw-select value="{{ cond }}" sc-camel-on-change="{{ onCond }}" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb;">
+              <option>Used, good</option>
+              <option>Used, fair</option>
+              <option>Like new</option>
+              <option>New</option>
+              <option>For parts or repair</option>
+            </sc-raw-select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Location</label>
+            <input type="text" value="{{ loc }}" sc-camel-on-change="{{ onLoc }}" placeholder="Suburb or town" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15.5px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;">
+          </div>
+          <div>
+            <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Price (optional)</label>
+            <input type="text" value="{{ price }}" sc-camel-on-change="{{ onPrice }}" placeholder="e.g. $450 or Free" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15.5px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;">
+          </div>
+        </div>
+
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Current description</label>
+        <textarea value="{{ desc }}" sc-camel-on-change="{{ onDesc }}" placeholder="Paste your existing description here, even if it is only one line." style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15.5px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3; resize:vertical; min-height:110px; line-height:1.5;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;"></textarea>
+
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:16px 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Anything else buyers should know (optional)</label>
+        <input type="text" value="{{ extras }}" sc-camel-on-change="{{ onExtras }}" placeholder="e.g. pickup only, receipts available, pet-free home" style="width:100%; font-family:'Space Grotesk',sans-serif; font-size:15.5px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin:18px 0 4px;">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Standard lines for every listing</label>
+          <button sc-camel-on-click="{{ toggleAllRules }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:4px 12px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ toggleAllLabel }}</button>
+        </div>
+        <div style="font-size:13px; color:#5f7681; margin:0 0 10px; font-weight:300;">Tick once, they stay on and get worked into every description. Saves dealing with the time wasters.</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px 12px;">
+          <sc-for list="{{ ruleItems }}" as="r" hint-placeholder-count="10">
+            <div sc-camel-on-click="{{ r.onToggle }}" style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:7px 9px; border-radius:4px; background:rgba(4,9,15,0.5); border:1px solid rgba(148,190,200,0.12); user-select:none; transition:border-color .2s;" style-hover="border-color:rgba(75,224,203,0.5);">
+              <span style="width:18px; height:18px; flex:0 0 18px; border-radius:3px; border:1px solid {{ r.boxBorder }}; background:{{ r.boxBg }}; color:#03211d; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1;">{{ r.tick }}</span>
+              <span style="font-size:13.5px; color:#c6d4d9; font-weight:300;">{{ r.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <button sc-camel-on-click="{{ expand }}" disabled="{{ working }}" style="margin-top:22px; width:100%; background:{{ goBg }}; color:#03211d; border:none; border-radius:4px; padding:16px; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600; letter-spacing:0.01em; cursor:pointer; transition:background .2s;" style-hover="background:#6ff0dc;">{{ goLabel }}</button>
+        <div style="margin-top:12px; font-size:14px; min-height:20px; font-weight:500; color:{{ statusColor }};">{{ statusMsg }}</div>
+      </div>
+
+      <!-- OUTPUT CARD -->
+      <div data-screen-label="Results" style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:clamp(24px,3vw,34px);">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px;">
+          <div style="display:flex; align-items:baseline; gap:10px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ 02</span>
+            <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">Optimised title</h2>
+          </div>
+          <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ copyTitle }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ copyTitleLabel }}</button>
+          </sc-if>
+        </div>
+        <div style="white-space:pre-wrap; background:rgba(4,9,15,0.6); border:1px dashed rgba(75,224,203,0.55); border-radius:4px; padding:8px 14px; min-height:52px; display:flex; align-items:center; font-size:{{ outTitleSize }}; font-weight:{{ outTitleWeight }}; line-height:1.45; font-family:{{ outFont }}; color:{{ outColor }}; letter-spacing:{{ outSpacing }}; text-transform:{{ outTransform }};">{{ outTitleShown }}</div>
+        <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;">
+            <div style="position:relative; height:6px; background:rgba(148,190,200,0.12); border-radius:3px;">
+              <div style="height:100%; width:{{ titlePct }}; background:#4be0cb; border-radius:3px; transition:width 0.3s;"></div>
+              <div style="position:absolute; top:-4px; left:65.65%; width:2px; height:14px; background:#e0806b;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#5f7681; margin-top:6px; letter-spacing:0.06em;"><span>{{ titleCount }}</span><span>65 shown in feed</span><span>99 max</span></div>
+          </div>
+        </sc-if>
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin:28px 0 12px;">
+          <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">Expanded description</h2>
+          <sc-if value="{{ hasResult }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ copyDesc }}" style="background:none; border:1px solid rgba(75,224,203,0.45); color:#4be0cb; border-radius:4px; padding:6px 14px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:background .2s;" style-hover="background:rgba(75,224,203,0.1);">{{ copyDescLabel }}</button>
+          </sc-if>
+        </div>
+        <div style="white-space:pre-wrap; background:rgba(4,9,15,0.6); border:1px dashed rgba(75,224,203,0.55); border-radius:4px; padding:16px; min-height:180px; font-size:{{ outDescSize }}; line-height:1.6; color:{{ outDescColor }}; font-weight:{{ outDescWeight }}; font-family:{{ outFont }}; letter-spacing:{{ outSpacing }}; text-transform:{{ outTransform }};">{{ outDescShown }}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#5f7681; text-align:right; margin-top:6px; letter-spacing:0.06em;">{{ descCount }}</div>
+
+        <h2 style="font-weight:600; font-size:18px; margin:26px 0 12px; letter-spacing:-0.01em;">Search terms worked in</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <sc-if value="{{ hasKeywords }}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{ keywords }}" as="k" hint-placeholder-count="0">
+              <span style="background:rgba(75,224,203,0.1); color:#4be0cb; border:1px solid rgba(75,224,203,0.25); border-radius:3px; padding:5px 12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.04em;">{{ k }}</span>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{ noKeywords }}" hint-placeholder-val="{{ true }}">
+            <span style="color:#4be0cb; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">Keywords added to the description will be listed here so you can see what changed.</span>
+          </sc-if>
+        </div>
+
+        <div style="margin-top:26px; font-size:14px; color:#9db1b8; border-left:2px solid #4be0cb; padding-left:14px; line-height:1.6; font-weight:300;">
+          Marketplace search matches words in the title and description. This tool works brand variants, common misspellings, related terms, and your region into natural sentences plus a short search-terms line at the end. Relist stale items after updating; fresh listings get the most impressions in their first 24 hours.
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- SETTINGS / API KEY -->
+    <div style="margin-top:28px;">
+      <div data-screen-label="Settings" style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:clamp(24px,3vw,34px);">
+        <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:10px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ &#9881;</span>
+          <h2 style="font-weight:600; font-size:clamp(20px,2.4vw,26px); margin:0; letter-spacing:-0.02em;">Connect your own Claude account</h2>
+        </div>
+        <p style="font-size:15px; color:#9db1b8; line-height:1.6; margin:0 0 16px; max-width:760px; font-weight:300;">This tool runs on your own Claude API key, so usage is billed to your account and nobody else&rsquo;s. Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>, paste it below once, and it is saved on this computer only. It is never sent anywhere except directly to Claude.</p>
+        <label style="display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:11px; margin:0 0 6px; color:#9db1b8; letter-spacing:0.12em; text-transform:uppercase;">Your Claude API key</label>
+        <input type="password" value="{{ apiKey }}" sc-camel-on-change="{{ onApiKey }}" placeholder="sk-ant-..." style="width:100%; max-width:560px; font-family:'JetBrains Mono',monospace; font-size:14px; padding:11px 12px; border:1px solid rgba(148,190,200,0.22); border-radius:4px; background:rgba(4,9,15,0.6); color:#eaf3f3;" style-focus="outline:2px solid #4be0cb; outline-offset:1px;">
+        <div style="margin-top:10px; font-size:13.5px; font-weight:500; color:{{ keyStatusColor }};">{{ keyStatus }}</div>
+      </div>
+    </div>
+
+    <!-- BOOKMARKLET -->
+    <div id="bookmarklet" data-screen-label="Bookmarklet" style="margin-top:28px; background:#061019; border:1px solid rgba(148,190,200,0.1); border-radius:6px; padding:clamp(28px,3.5vw,40px); color:#c6d4d9; margin-bottom:clamp(48px,7vw,80px);">
+      <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:10px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; color:#4be0cb;">\ 03</span>
+        <h2 style="font-weight:600; font-size:clamp(20px,2.6vw,28px); margin:0; color:#eaf3f3; letter-spacing:-0.02em;">The Grab Listing bookmarklet</h2>
+      </div>
+      <p style="color:#9db1b8; max-width:640px; font-size:15px; line-height:1.6; margin:0 0 24px; font-weight:300;">One click on a Facebook Marketplace edit page copies the title, description, price, and location to your clipboard, ready to paste into the renovator above.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:clamp(16px,2vw,24px);">
+        <div style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:24px;">
+          <h3 style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:12px; margin:0 0 14px; color:#4be0cb; letter-spacing:0.16em; text-transform:uppercase;">Install once</h3>
+          <ol style="margin:0; padding-left:20px; font-size:14.5px; line-height:1.55; display:flex; flex-direction:column; gap:9px; font-weight:300;">
+            <li>Make sure your bookmarks bar is visible (Ctrl+Shift+B in Chrome, Cmd+Shift+B on Mac).</li>
+            <li>Drag this button up onto your bookmarks bar:</li>
+          </ol>
+          <div style="text-align:center; margin:22px 0 14px;">
+            <a ref="{{ bmRef }}" href="#" style="display:inline-block; font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; background:#4be0cb; color:#03211d; padding:15px 28px; border-radius:4px; text-decoration:none; cursor:grab;">&#10303; Grab Listing</a>
+          </div>
+          <p style="color:#5f7681; font-size:12.5px; line-height:1.5; margin:0; font-weight:300;">If dragging does not work, right click the button, copy the link address, then create a new bookmark manually and paste it as the URL.</p>
+        </div>
+        <div style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:24px;">
+          <h3 style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:12px; margin:0 0 14px; color:#4be0cb; letter-spacing:0.16em; text-transform:uppercase;">Use for every listing</h3>
+          <ol style="margin:0; padding-left:20px; font-size:14.5px; line-height:1.55; display:flex; flex-direction:column; gap:9px; font-weight:300;">
+            <li>Open a listing on Facebook and click Edit so the form fields are visible.</li>
+            <li>Click GRAB LISTING in your bookmarks bar. You will get a confirmation showing the title it grabbed.</li>
+            <li>Come back here and click PASTE FROM FACEBOOK. The fields fill themselves.</li>
+            <li>Hit EXPAND DESCRIPTION, then copy the new title and description back into the Facebook form and save.</li>
+          </ol>
+          <p style="color:#5f7681; font-size:12.5px; line-height:1.5; margin:14px 0 0; font-weight:300;">The bookmarklet only reads the form fields on the page you are looking at and copies them to your own clipboard. It sends nothing anywhere and changes nothing on Facebook.</p>
+        </div>
+        <div style="background:rgba(7,16,25,0.7); border:1px solid rgba(148,190,200,0.14); border-radius:6px; padding:24px; grid-column:1 / -1;">
+          <h3 style="font-family:'JetBrains Mono',monospace; font-weight:600; font-size:12px; margin:0 0 14px; color:#4be0cb; letter-spacing:0.16em; text-transform:uppercase;">Selling something similar to another listing you found? Skip the typing</h3>
+          <p style="color:#c6d4d9; font-size:14.5px; line-height:1.6; margin:0; max-width:820px; font-weight:300;">You can also start from any listing already on Facebook, including someone else&rsquo;s. If you are selling the same or a similar item, open that listing, copy its title and description into the renovator above, and hit EXPAND DESCRIPTION. It rewrites everything in your own words with fresh search keywords, so you can adjust the details to match your item and post it as a new listing without typing a thing from scratch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dc-import name="Footer" hint-size="100%,560px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLocation&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Whanganui&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;},&quot;quality&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Best quality&quot;,&quot;Faster&quot;],&quot;default&quot;:&quot;Best quality&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behaviour&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      title: '', desc: '', cat: 'General', cond: 'Used, good',
+      loc: (typeof localStorage !== 'undefined' && localStorage.getItem('mdb_loc')) || (props.defaultLocation ?? 'Whanganui'),
+      price: '', extras: '',
+      working: false, showPaste: false,
+      status: { type: '', msg: '' },
+      outTitle: '', outDesc: '', keywords: [],
+      copiedTitle: false, copiedDesc: false,
+      apiKey: (typeof localStorage !== 'undefined' && localStorage.getItem('mdb_api_key')) || ''
+    };
+    // Always bill the visitor's own key — never the site owner's account.
+    this.hasHelper = false;
+    this.RULES = [
+      { id: 'noHolds', label: 'No holds', line: 'No holds, first in with cash takes it.' },
+      { id: 'noTimewasters', label: 'No timewasters', line: 'Serious buyers only please, no timewasters.' },
+      { id: 'noSwaps', label: 'No swaps or trades', line: 'No swaps or trades.' },
+      { id: 'noOffers', label: 'Price is firm, no offers', line: 'Price is firm, please do not send lower offers.' },
+      { id: 'firstIn', label: 'First in, first served', line: 'First in, first served.' },
+      { id: 'pickupOnly', label: 'Pickup only', line: 'Pickup only.' },
+      { id: 'cashOnPickup', label: 'Cash on pickup', line: 'Cash on pickup.' },
+      { id: 'bankTransfer', label: 'Bank transfer accepted', line: 'Bank transfer accepted.' },
+      { id: 'noAvailable', label: 'If it\'s for sale, yes it\'s available', line: 'If it is listed for sale then yes, it is available. Please message with a pickup time, not just "is this available".' },
+      { id: 'smokeFree', label: 'Smoke free home', line: 'From a smoke free home.' },
+      { id: 'bankDeposit', label: 'No bank deposits (unless ID swapped)', line: 'I will not ask for a bank deposit. If you want to pay a deposit that is fine, but I will need a copy of your drivers licence and I will supply mine.' },
+      { id: 'turnUp', label: 'Turn up if you arrange pickup', line: 'If you arrange a pickup time, please do me the courtesy of turning up. If you cannot commit to that, please do not buy my item.' }
+    ];
+    let savedRules = {};
+    try { savedRules = JSON.parse(localStorage.getItem('mdb_rules') || '{}'); } catch (e) {}
+    this.state.rules = savedRules;
+    this.toggleRule = (id) => {
+      const rules = { ...this.state.rules, [id]: !this.state.rules[id] };
+      this.setState({ rules });
+      try { localStorage.setItem('mdb_rules', JSON.stringify(rules)); } catch (e) {}
+    };
+    this.ruleHandlers = {};
+    this.RULES.forEach(r => { this.ruleHandlers[r.id] = () => this.toggleRule(r.id); });
+    this.state.mode = (typeof localStorage !== 'undefined' && localStorage.getItem('mdb_mode')) || 'single';
+    let savedQueue = [];
+    try { savedQueue = JSON.parse(localStorage.getItem('mdb_queue') || '[]'); } catch (e) {}
+    this.state.queue = savedQueue.map(q => ({ ...q, status: q.status === 'working' ? 'queued' : q.status, copiedT: false, copiedD: false }));
+    this.state.showBulkPaste = false;
+    this.state.bulkWorking = false;
+    this.state.bulkStatus = { type: '', msg: '' };
+    this.setMode = (mode) => {
+      this.setState({ mode });
+      try { localStorage.setItem('mdb_mode', mode); } catch (e) {}
+    };
+    this.setSingle = () => this.setMode('single');
+    this.setBulk = () => this.setMode('bulk');
+    this.toggleAllRules = () => {
+      const allOn = this.RULES.every(r => this.state.rules[r.id]);
+      const rules = {};
+      this.RULES.forEach(r => { rules[r.id] = !allOn; });
+      this.setState({ rules });
+      try { localStorage.setItem('mdb_rules', JSON.stringify(rules)); } catch (e) {}
+    };
+    this.onApiKey = (e) => {
+      const v = e.target.value.trim();
+      this.setState({ apiKey: v });
+      try { localStorage.setItem('mdb_api_key', v); } catch (err) {}
+    };
+    const fields = { onTitle: 'title', onDesc: 'desc', onCat: 'cat', onCond: 'cond', onLoc: 'loc', onPrice: 'price', onExtras: 'extras' };
+    this.handlers = {};
+    Object.keys(fields).forEach(h => {
+      this.handlers[h] = (e) => {
+        this.setState({ [fields[h]]: e.target.value });
+        if (h === 'onLoc') { try { localStorage.setItem('mdb_loc', e.target.value); } catch (err) {} }
+      };
+    });
+    this.BM = "javascript:(function(){function f(n){var ls=document.querySelectorAll('label');for(var i=0;i<ls.length;i++){var t=(ls[i].textContent||'').trim().toLowerCase();if(t.indexOf(n)===0){var e=ls[i].querySelector('input,textarea');if(e&&e.value)return e.value;}}var e2=document.querySelector('input[aria-label=\\''+n.charAt(0).toUpperCase()+n.slice(1)+'\\'],textarea[aria-label=\\''+n.charAt(0).toUpperCase()+n.slice(1)+'\\']');return e2?e2.value:'';}var d={title:f('title'),price:f('price'),description:f('description'),location:f('location')};if(!d.title&&!d.description){alert('Grab Listing: could not find listing fields. Make sure you are on the Edit Listing page with the form visible.');return;}var s='MDB1|'+JSON.stringify(d);function ok(){alert('Grabbed: '+(d.title||'(no title)')+'\\n\\nNow open the Renovator and click Paste From Facebook.');}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(ok).catch(function(){window.prompt('Copy this manually (Ctrl+C), then paste it into the tool:',s);});}else{window.prompt('Copy this manually (Ctrl+C), then paste it into the tool:',s);}})();";
+    this.bmRef = (el) => { if (el) el.setAttribute('href', this.BM); };
+    this.pasteRef = (el) => { if (el) el.focus(); };
+    this.loadFromClipboard = this.loadFromClipboard.bind(this);
+    this.onPasteCatch = this.onPasteCatch.bind(this);
+    this.expand = this.expand.bind(this);
+    this.copyTitle = this.copyTitle.bind(this);
+    this.copyDesc = this.copyDesc.bind(this);
+    this.addBulkFromClipboard = this.addBulkFromClipboard.bind(this);
+    this.onBulkPasteCatch = this.onBulkPasteCatch.bind(this);
+    this.renovateAll = this.renovateAll.bind(this);
+    this.clearQueue = this.clearQueue.bind(this);
+  }
+
+  setStatus(type, msg) { this.setState({ status: { type, msg } }); }
+
+  async loadFromClipboard() {
+    try {
+      const raw = await navigator.clipboard.readText();
+      if (this.applyGrab(raw)) return;
+    } catch (e) { /* clipboard blocked, fall through */ }
+    this.setState({ showPaste: true });
+    this.setStatus('', 'Click the box and press Ctrl+V (Cmd+V on Mac).');
+  }
+
+  onPasteCatch(e) {
+    e.preventDefault();
+    const raw = (e.clipboardData || window.clipboardData).getData('text');
+    this.applyGrab(raw);
+  }
+
+  applyGrab(raw) {
+    if (!raw || raw.indexOf('MDB1|') !== 0) {
+      this.setStatus('err', 'Clipboard does not contain a grabbed listing. Run the Grab Listing bookmarklet on the Facebook edit page first.');
+      return false;
+    }
+    try {
+      const d = JSON.parse(raw.slice(5));
+      this.setState({
+        title: d.title || this.state.title,
+        desc: d.description || this.state.desc,
+        price: d.price || this.state.price,
+        loc: d.location || this.state.loc,
+        showPaste: false
+      }, () => this.expand());
+      this.setStatus('ok', 'Listing loaded. Expanding now...');
+      return true;
+    } catch (e) {
+      this.setStatus('err', 'Could not read the grabbed listing. Try grabbing it again.');
+      return false;
+    }
+  }
+
+  processResult(raw) {
+    const text = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(text);
+    let outTitle = (parsed.title || '').replace(/\u2014|\u2013/g, ',').trim();
+    if (outTitle.length > 99) outTitle = outTitle.slice(0, 99).replace(/\s+\S*$/, '');
+    // Facebook strips empty lines when you paste. Put an invisible braille-blank
+    // character on each blank line so the spacing survives posting.
+    const outDesc = (parsed.description || '')
+      .replace(/\u2014|\u2013/g, ',')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/\n\n/g, '\n\u2800\n');
+    return { outTitle, outDesc, keywords: parsed.keywords || [] };
+  }
+
+  selectedRuleLines() {
+    return this.RULES.filter(r => this.state.rules[r.id]).map(r => r.line);
+  }
+
+  buildPrompt(s) {
+    return `You are writing a Facebook Marketplace listing description for a private seller in New Zealand.
+
+LISTING DETAILS
+Title: ${s.title || '(none given)'}
+Category: ${s.cat}
+Condition: ${s.cond}
+Location: ${s.loc || 'New Zealand'}
+Price: ${s.price || '(not stated)'}
+Current description: ${s.desc || '(none given)'}
+Extra notes from seller: ${s.extras || '(none)'}
+${this.selectedRuleLines().length ? '\nSELLER RULES (non-negotiable): the seller requires these lines to appear in the description, together as a short block near the end, just before the Search terms line. Keep their meaning exactly, light rewording for flow is fine:\n' + this.selectedRuleLines().map(l => '- ' + l).join('\n') + '\n' : ''}
+TASK
+Produce two things: an optimised listing title, and a rewritten expanded description. Both must perform well in Marketplace keyword search while still reading like an honest private seller wrote them.
+
+TITLE RULES
+1. Length between 85 and 99 characters. Never exceed 99 characters.
+2. The first 60 characters are all most buyers see in their feed, so front-load the item type, brand, and model there. Secondary keywords, size, and variants go after character 60.
+3. Title case, correct spelling, reads as a natural product title, not a keyword string. Facebook delists keyword-stuffed titles, so every word must plausibly belong.
+4. No all caps words, no punctuation tricks, no em dashes, no exclamation marks.
+
+DESCRIPTION RULES
+1. Keep every factual claim from the original. Never invent specifications, history, or condition details that were not provided. If the original is thin, expand with search terms and buyer-relevant framing, not made-up facts.
+2. Work in search keywords naturally: brand name variants, common misspellings buyers type, related and generic terms (e.g. for "couch" also work in sofa, lounge suite), the model or size if given, and the location plus nearby region names relevant to ${s.loc || 'the lower North Island of New Zealand'}.
+3. Plain New Zealand English. Direct and honest tone. No hype words like "stunning" or "amazing". No exclamation marks.
+4. Never use em dashes anywhere. Use commas or full stops instead.
+5. Structure: opening line stating what it is, then two or three very short paragraphs of detail (1 to 2 sentences each), a pickup/delivery line, then a final line starting exactly with "Search terms:" followed by 10 to 18 comma-separated keywords including misspellings and regional terms.
+6. Spacing is critical: put a BLANK LINE between every paragraph and every section (use \n\n). Never run sentences together into one dense block. The description must read airy and scannable on a phone.
+7. Total length 90 to 180 words. Marketplace buyers skim.
+
+OUTPUT
+Respond with ONLY a JSON object, no markdown fences, no preamble:
+{"title": "the optimised title, 85 to 99 characters", "description": "the full rewritten description including the Search terms line", "keywords": ["list", "of", "the", "search", "keywords", "you", "worked", "in"]}`;
+  }
+
+  async expand() {
+    const s = this.state;
+    if (!s.title.trim() && !s.desc.trim()) {
+      this.setStatus('err', 'Add at least a title or a description first.');
+      return;
+    }
+    if (!this.state.apiKey) {
+      this.setStatus('err', 'Add your Claude API key in the settings box below first. It stays on your computer.');
+      return;
+    }
+    this.setState({ working: true });
+    this.setStatus('', 'Rewriting your listing...');
+    try {
+      const model = (this.props.quality ?? 'Best quality') === 'Faster' ? 'claude-haiku-4-5' : 'claude-sonnet-4-6';
+      const { outTitle, outDesc, keywords } = this.processResult(await this.runClaude(model, this.buildPrompt(this.state)));
+      this.setState({ outTitle, outDesc, keywords });
+      this.setStatus('ok', 'Done. Check it reads true to the item, then copy it into your listing.');
+      this.playDing();
+    } catch (err) {
+      console.error(err);
+      this.setStatus('err', 'Something went wrong generating the description. Try again.');
+    }
+    this.setState({ working: false });
+  }
+
+  async runClaude(model, prompt) {
+    const body = { model, max_tokens: 1200, messages: [{ role: 'user', content: prompt }] };
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': this.state.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || 'API error');
+    return data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+  }
+
+  getAudioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!this.audioCtx) this.audioCtx = new Ctx();
+    if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+    return this.audioCtx;
+  }
+
+  playSmallDing() {
+    try {
+      const ctx = this.getAudioCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1760, t);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.12, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.5);
+    } catch (e) { /* sound is optional */ }
+  }
+
+  playDoubleDing() {
+    try {
+      const ctx = this.getAudioCtx();
+      if (!ctx) return;
+      [0, 0.28].forEach(off => {
+        [[0, 1318.5], [0.09, 1760], [0.18, 2637]].forEach(([dt, freq], i) => {
+          const t = ctx.currentTime + off + dt;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0, t);
+          gain.gain.linearRampToValueAtTime(i === 2 ? 0.18 : 0.1, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + (i === 2 ? 0.9 : 0.4));
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 1);
+        });
+      });
+    } catch (e) { /* sound is optional */ }
+  }
+
+  playDing() {
+    try {
+      const ctx = this.getAudioCtx();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const notes = [[t0, 1318.5], [t0 + 0.09, 1760], [t0 + 0.18, 2637]];
+      notes.forEach(([t, freq], i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(i === 2 ? 0.22 : 0.13, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + (i === 2 ? 1.1 : 0.5));
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.2);
+      });
+    } catch (e) { /* sound is optional */ }
+  }
+
+  // ---------- Bulk Listing Renovator ----------
+  persistQueue(queue) {
+    try { localStorage.setItem('mdb_queue', JSON.stringify(queue)); } catch (e) {}
+  }
+
+  setBulkStatus(type, msg) { this.setState({ bulkStatus: { type, msg } }); }
+
+  async addBulkFromClipboard() {
+    try {
+      const raw = await navigator.clipboard.readText();
+      if (this.applyBulkGrab(raw)) return;
+    } catch (e) { /* clipboard blocked */ }
+    this.setState({ showBulkPaste: true });
+    this.setBulkStatus('', 'Click the box and press Ctrl+V (Cmd+V on Mac).');
+  }
+
+  onBulkPasteCatch(e) {
+    e.preventDefault();
+    const raw = (e.clipboardData || window.clipboardData).getData('text');
+    this.applyBulkGrab(raw);
+  }
+
+  applyBulkGrab(raw) {
+    if (!raw || raw.indexOf('MDB1|') !== 0) {
+      this.setBulkStatus('err', 'Clipboard does not contain a grabbed listing. Run the Grab Listing bookmarklet on the Facebook edit page first.');
+      return false;
+    }
+    try {
+      const d = JSON.parse(raw.slice(5));
+      const dup = this.state.queue.some(q => q.title === (d.title || '') && q.desc === (d.description || ''));
+      if (dup) {
+        this.setBulkStatus('err', 'That listing is already in the queue.');
+        return true;
+      }
+      const item = {
+        id: Date.now() + '' + Math.floor(Math.random() * 1000),
+        title: d.title || '', desc: d.description || '', price: d.price || '',
+        loc: d.location || this.state.loc, cat: 'General', cond: 'Used, good', extras: this.state.extras,
+        status: 'queued', outTitle: '', outDesc: '', updated: false, copiedT: false, copiedD: false
+      };
+      if (this.doubleDingTimer) clearTimeout(this.doubleDingTimer);
+      const queue = [...this.state.queue, item];
+      this.setState({ queue, showBulkPaste: false }, () => this.processQueue());
+      this.persistQueue(queue);
+      this.setBulkStatus('ok', 'Added "' + (d.title || 'untitled') + '". Renovating it now, keep grabbing the next one.');
+      return true;
+    } catch (e) {
+      this.setBulkStatus('err', 'Could not read the grabbed listing. Try grabbing it again.');
+      return false;
+    }
+  }
+
+  patchQueueItem(id, patch) {
+    const queue = this.state.queue.map(q => q.id === id ? { ...q, ...patch } : q);
+    this.setState({ queue });
+    this.persistQueue(queue);
+    return queue;
+  }
+
+  removeQueueItem(id) {
+    const queue = this.state.queue.filter(q => q.id !== id);
+    this.setState({ queue });
+    this.persistQueue(queue);
+  }
+
+  clearQueue() {
+    if (!window.confirm('Clear the whole queue?')) return;
+    this.setState({ queue: [] });
+    this.persistQueue([]);
+    this.setBulkStatus('', '');
+  }
+
+  async processQueue() {
+    if (this.state.bulkWorking) return;
+    if (!this.state.apiKey) {
+      this.setBulkStatus('err', 'Add your Claude API key in the settings box below first.');
+      return;
+    }
+    if (!this.state.queue.some(q => q.status === 'queued')) return;
+    this.setState({ bulkWorking: true });
+    const model = (this.props.quality ?? 'Best quality') === 'Faster' ? 'claude-haiku-4-5' : 'claude-sonnet-4-6';
+    let done = 0, failed = 0;
+    while (true) {
+      const item = this.state.queue.find(q => q.status === 'queued');
+      if (!item) break;
+      const remaining = this.state.queue.filter(q => q.status === 'queued').length;
+      this.patchQueueItem(item.id, { status: 'working' });
+      this.setBulkStatus('', 'Renovating: ' + (item.title || 'untitled') + (remaining > 1 ? ' (' + (remaining - 1) + ' more waiting)' : '') + '...');
+      try {
+        const r = this.processResult(await this.runClaude(model, this.buildPrompt(item)));
+        this.patchQueueItem(item.id, { status: 'done', outTitle: r.outTitle, outDesc: r.outDesc });
+        done++;
+        this.playSmallDing();
+      } catch (err) {
+        console.error(err);
+        this.patchQueueItem(item.id, { status: 'error' });
+        failed++;
+      }
+    }
+    this.setState({ bulkWorking: false });
+    this.setBulkStatus(failed ? 'err' : 'ok', 'Queue finished. ' + done + ' renovated' + (failed ? ', ' + failed + ' failed (hit RETRY FAILED to try those again).' : '. Copy each one back into Facebook below.'));
+    if (done) {
+      if (this.doubleDingTimer) clearTimeout(this.doubleDingTimer);
+      this.doubleDingTimer = setTimeout(() => {
+        if (!this.state.queue.some(q => q.status === 'queued' || q.status === 'working')) this.playDoubleDing();
+      }, 45000);
+    }
+  }
+
+  renovateAll() {
+    const queue = this.state.queue.map(q => q.status === 'error' ? { ...q, status: 'queued' } : q);
+    this.setState({ queue }, () => this.processQueue());
+    this.persistQueue(queue);
+  }
+
+  doCopy(text, flag) {
+    if (!text) return;
+    const done = () => {
+      this.setState({ [flag]: true });
+      setTimeout(() => this.setState({ [flag]: false }), 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => this.fallbackCopy(text, done));
+    } else {
+      this.fallbackCopy(text, done);
+    }
+  }
+
+  fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  }
+
+  copyTitle() { this.doCopy(this.state.outTitle, 'copiedTitle'); }
+  copyDesc() { this.doCopy(this.state.outDesc, 'copiedDesc'); }
+
+  copyQueueField(id, field, flag) {
+    const item = this.state.queue.find(q => q.id === id);
+    if (!item || !item[field]) return;
+    const done = () => {
+      this.patchQueueItem(id, { [flag]: true });
+      setTimeout(() => this.patchQueueItem(id, { [flag]: false }), 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(item[field]).then(done).catch(() => this.fallbackCopy(item[field], done));
+    } else {
+      this.fallbackCopy(item[field], done);
+    }
+  }
+
+  renderVals() {
+    const s = this.state;
+    const hasResult = !!s.outTitle || !!s.outDesc;
+    const statusColors = { err: '#e0806b', ok: '#4be0cb', '': '#9db1b8' };
+    return {
+      ...this.handlers,
+      title: s.title, desc: s.desc, cat: s.cat, cond: s.cond, loc: s.loc, price: s.price, extras: s.extras,
+      loadFromClipboard: this.loadFromClipboard,
+      onPasteCatch: this.onPasteCatch,
+      expand: this.expand,
+      copyTitle: this.copyTitle,
+      copyDesc: this.copyDesc,
+      bmRef: this.bmRef,
+      pasteRef: this.pasteRef,
+      showPaste: s.showPaste,
+      working: s.working,
+      goLabel: s.working ? 'Working...' : 'Expand description →',
+      goBg: s.working ? '#3a4a52' : '#4be0cb',
+      statusMsg: s.status.msg,
+      statusColor: statusColors[s.status.type] || '#9db1b8',
+      hasResult,
+      outTitleShown: s.outTitle || 'Your rewritten title',
+      outDescShown: s.outDesc || 'Your rewritten listing',
+      outFont: hasResult ? "'Space Grotesk',sans-serif" : "'JetBrains Mono',monospace",
+      outColor: hasResult ? '#eaf3f3' : '#4be0cb',
+      outDescColor: hasResult ? '#c6d4d9' : '#4be0cb',
+      outSpacing: hasResult ? 'normal' : '0.12em',
+      outTransform: hasResult ? 'none' : 'uppercase',
+      outTitleSize: hasResult ? '16px' : '12px',
+      outTitleWeight: hasResult ? '500' : '600',
+      outDescSize: hasResult ? '15.5px' : '12px',
+      outDescWeight: hasResult ? '300' : '600',
+      titlePct: Math.min(100, (s.outTitle.length / 99) * 100) + '%',
+      titleCount: s.outTitle.length + ' of 99 characters',
+      descCount: s.outDesc ? (s.outDesc.length + ' characters, ' + s.outDesc.split(/\s+/).length + ' words') : '',
+      keywords: s.keywords,
+      hasKeywords: s.keywords.length > 0,
+      noKeywords: s.keywords.length === 0,
+      toggleAllRules: this.toggleAllRules,
+      toggleAllLabel: this.RULES.every(r => s.rules[r.id]) ? 'Untick all' : 'Tick all',
+      ruleItems: this.RULES.map(r => ({
+        label: r.label,
+        checked: !!s.rules[r.id],
+        onToggle: this.ruleHandlers[r.id],
+        boxBg: s.rules[r.id] ? '#4be0cb' : 'rgba(4,9,15,0.5)',
+        boxBorder: s.rules[r.id] ? '#4be0cb' : 'rgba(148,190,200,0.35)',
+        tick: s.rules[r.id] ? '✓' : ''
+      })),
+      isSingle: s.mode !== 'bulk',
+      isBulk: s.mode === 'bulk',
+      setSingle: this.setSingle,
+      setBulk: this.setBulk,
+      singleTabBg: s.mode !== 'bulk' ? '#4be0cb' : 'transparent',
+      singleTabColor: s.mode !== 'bulk' ? '#03211d' : '#8fa6ae',
+      bulkTabBg: s.mode === 'bulk' ? '#4be0cb' : 'transparent',
+      bulkTabColor: s.mode === 'bulk' ? '#03211d' : '#8fa6ae',
+      addBulkFromClipboard: this.addBulkFromClipboard,
+      onBulkPasteCatch: this.onBulkPasteCatch,
+      renovateAll: this.renovateAll,
+      clearQueue: this.clearQueue,
+      showBulkPaste: s.showBulkPaste,
+      bulkWorking: s.bulkWorking,
+      renovateLabel: s.bulkWorking ? 'Working...' : ('Retry failed (' + s.queue.filter(q => q.status === 'error').length + ')'),
+      renovateBg: s.bulkWorking ? '#3a4a52' : '#4be0cb',
+      hasRetry: s.bulkWorking || s.queue.some(q => q.status === 'error' || q.status === 'queued'),
+      bulkStatusMsg: s.bulkStatus.msg,
+      bulkStatusColor: statusColors[s.bulkStatus.type] || '#9db1b8',
+      hasQueue: s.queue.length > 0,
+      noQueue: s.queue.length === 0,
+      emptySlots: Array.from({ length: Math.max(0, 3 - s.queue.length) }, (_, i) => ({
+        num: String(s.queue.length + i + 1).padStart(2, '0')
+      })),
+      queueItems: s.queue.map((q, i) => {
+        const chips = {
+          queued: { label: 'QUEUED', bg: 'rgba(148,190,200,0.12)', color: '#9db1b8' },
+          working: { label: 'WORKING...', bg: 'rgba(75,224,203,0.12)', color: '#4be0cb' },
+          done: { label: 'DONE', bg: 'rgba(75,224,203,0.18)', color: '#4be0cb' },
+          error: { label: 'FAILED', bg: 'rgba(224,128,107,0.15)', color: '#e0806b' }
+        };
+        const c = chips[q.status] || chips.queued;
+        return {
+          num: String(i + 1).padStart(2, '0'),
+          title: q.title || '(no title)',
+          isDone: q.status === 'done',
+          chipLabel: c.label, chipBg: c.bg, chipColor: c.color,
+          outTitle: q.outTitle, outDesc: q.outDesc,
+          copyTLabel: q.copiedT ? 'Copied' : 'Copy title',
+          copyDLabel: q.copiedD ? 'Copied' : 'Copy description',
+          onCopyT: () => this.copyQueueField(q.id, 'outTitle', 'copiedT'),
+          onCopyD: () => this.copyQueueField(q.id, 'outDesc', 'copiedD'),
+          onRemove: () => this.removeQueueItem(q.id),
+          onUpdated: () => this.patchQueueItem(q.id, { updated: !q.updated }),
+          updBg: q.updated ? '#4be0cb' : 'rgba(4,9,15,0.5)',
+          updBorder: q.updated ? '#4be0cb' : 'rgba(148,190,200,0.35)',
+          updTick: q.updated ? '✓' : '',
+          rowOpacity: q.updated ? 0.55 : 1
+        };
+      }),
+      apiKey: s.apiKey,
+      onApiKey: this.onApiKey,
+      keyStatus: s.apiKey ? 'Key saved on this computer. You are ready to go.' : 'No key yet. Paste one to enable Expand description.',
+      keyStatusColor: s.apiKey ? '#4be0cb' : '#e0806b'
+    };
+  }
+}
+</script>
+</body>
+</html>

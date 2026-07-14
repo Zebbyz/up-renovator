@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</helmet>
+<footer style="background:#02060a; color:#eaf3f3; font-family:'Space Grotesk',sans-serif; position:relative; overflow:hidden;">
+  <div style="position:relative; height:clamp(90px,12vw,150px);">
+    <x-import component-from-global-scope="ocean-waves" from="./ocean-waves.js" amp="18" lines="6" alpha="0.45" weight="1.3" top="0.25" bottom="0.9" speed="0.7" style="position:absolute; inset:0;" hint-size="100%,100%"></x-import>
+  </div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 clamp(20px,5vw,44px) 32px; position:relative;">
+
+    <div style="border-top:1px solid rgba(148,190,200,0.12); padding:clamp(40px,6vw,72px) 0; text-align:center;">
+      <div style="font-size:clamp(15px,2.4vw,20px); font-weight:300; color:#9db1b8; letter-spacing:0.01em; max-width:640px; margin:0 auto; line-height:1.5;">If you don&rsquo;t use it, you lose it. That&rsquo;s true of systems and it&rsquo;s true of skills.</div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:48px; justify-content:space-between; align-items:flex-start; border-top:1px solid rgba(148,190,200,0.12); padding-top:clamp(40px,6vw,64px);">
+
+      <div style="flex:1 1 300px; min-width:260px;">
+        <div style="line-height:0.92; letter-spacing:-0.02em;">
+          <span style="display:block; font-weight:600; font-size:clamp(34px,6vw,58px); color:#eaf3f3;">Unlimited</span>
+          <span style="display:block; font-weight:600; font-size:clamp(35px,6.2vw,60px); color:#eaf3f3;">Potent<span style="color:#4be0cb;">\</span>al</span>
+        </div>
+        <p style="margin:22px 0 0; font-family:'JetBrains Mono',monospace; font-size:12px; color:#5f7681; font-weight:500; letter-spacing:0.2em; text-transform:uppercase;">Building &middot; Training &middot; Fixing</p>
+      </div>
+
+      <div style="display:flex; gap:clamp(40px,6vw,88px); flex-wrap:wrap;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:#4a5f6a; margin-bottom:18px;">Services</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="Method.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Method</a>
+            <a href="Build It.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Build It</a>
+            <a href="Train It.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Train It</a>
+            <a href="Fix It.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Fix It</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:#4a5f6a; margin-bottom:18px;">More</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="Proof.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Proof</a>
+            <a href="About.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">About</a>
+            <a href="Enquiry.dc.html" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">Enquiry</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.22em; text-transform:uppercase; color:#4a5f6a; margin-bottom:18px;">Contact</div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="mailto:guy@unlimitedpotential.co.nz" style="color:#9db1b8; text-decoration:none; font-size:16px; font-weight:400; transition:color .2s;" style-hover="{{ linkHover }}">guy@unlimitedpotential.co.nz</a>
+            <span style="color:#5f7681; font-size:15px; line-height:1.6; display:block; max-width:220px;">Auckland, Tauranga, Taup&#333;, New Plymouth, Whanganui, Wellington, Nelson, Christchurch</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; border-top:1px solid rgba(148,190,200,0.12); margin-top:clamp(40px,6vw,64px); padding-top:24px;">
+      <span style="color:#4a5f6a; font-family:'JetBrains Mono',monospace; font-size:12px;">&copy; 2026 Unlimited Potential</span>
+      <a href="Home.dc.html" style="color:#4a5f6a; font-family:'JetBrains Mono',monospace; font-size:12px; text-decoration:none; letter-spacing:0.06em; transition:color .2s;" style-hover="{{ linkHover }}">unlimitedpotential.co.nz</a>
+    </div>
+
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:560}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { linkHover: { color: '#4be0cb' } };
+  }
+}
+</script>
+</body>
+</html>
